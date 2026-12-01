@@ -5,13 +5,24 @@ import random
 
 
 WIDTH, HEIGHT = 1100, 650
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
 DELTA={
     pg.K_UP:(0,-5),
     pg.K_DOWN:(0,+5),
     pg.K_LEFT:(-5,0),
     pg.K_RIGHT:(+5,0),
 }
+
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
+    yoko , tate = True , True
+    if rct.left < 0 or WIDTH < rct.right:
+        yoko = False
+    if rct.top < 0 or HEIGHT < rct.bottom:
+        tate = False
+    return yoko , tate 
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -54,9 +65,21 @@ def main():
                 sum_mv[1] += mv[1]  #縦
                             
         kk_rct.move_ip(sum_mv)
+
+        if check_bound(kk_rct) != (True, True):
+            # 横か縦のどちらかがはみ出ていたら
+            kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  # 更新前の位置に戻す
+
         screen.blit(kk_img, kk_rct)
 
-        bb_rct.move_ip(vx, vy)  
+        bb_rct.move_ip(vx, vy)
+
+        yoko, tate = check_bound(bb_rct)
+        if not yoko:  # 横方向にはみ出ていたら
+            vx *= -1  # vxの符号を反転させる
+        if not tate:  # 縦方向にはみ出ていたら
+            vy *= -1  # vyの符号を反転させる
+
         screen.blit(bb_img, bb_rct)
 
         pg.display.update()
