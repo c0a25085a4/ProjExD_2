@@ -2,6 +2,7 @@ import os
 import sys
 import pygame as pg
 import random
+import time
 
 
 WIDTH, HEIGHT = 1100, 650
@@ -42,13 +43,36 @@ def main():
     clock = pg.time.Clock()
     tmr = 0 
 
+    def gameover(screen: pg.Surface) -> None:
+        gameover_img=pg.Surface((WIDTH,HEIGHT))
+        pg.draw.rect(gameover_img,(0,0,0),pg.Rect(0,0,WIDTH,HEIGHT))
+        gameover_img.set_alpha(128)
+        screen.blit(gameover_img,[0,0])
+    
+        fonto= pg.font.Font(None, 100)
+        txt = fonto.render("Game Over",True,(255,255,255))
+        txt_rct = txt.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+        screen.blit(txt,txt_rct)
+    
+        a_img = pg.image.load("fig/8.png")
+        a_img = pg.transform.scale_by(a_img, 1.5)
+        a_img_copy = a_img.copy()
+        a_img_copy = pg.transform.flip(a_img_copy, True, False)
+        a_rct = a_img.get_rect(center=(WIDTH // 2, HEIGHT // 2 ))
+        screen.blit(a_img,[a_rct[0]+230,a_rct[1]])
+        screen.blit(a_img_copy,[a_rct[0]-230,a_rct[1]])
+    
+        pg.display.update()
+        time.sleep(5)
+    
+
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
                 return
 
         if kk_rct.colliderect(bb_rct): 
-            print("ゲームオーバー")
+            gameover(screen)
             return
 
         screen.blit(bg_img, [0, 0]) 
@@ -90,6 +114,7 @@ def main():
         pg.display.update()
         tmr += 1
         clock.tick(50)
+
 
 if __name__ == "__main__":
     pg.init()
