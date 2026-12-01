@@ -4,7 +4,6 @@ import pygame as pg
 import random
 import time
 
-
 WIDTH, HEIGHT = 1100, 650
 
 DELTA={
@@ -64,9 +63,23 @@ def main():
     
         pg.display.update()
         time.sleep(5)
-    
+
+    def init_bb_imgs() -> tuple[list[pg.Surface],list[int]]:
+        bb_imgs = []
+        for r in range(1, 11):
+            bb_img= pg.Surface((20*r, 20*r))
+            pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)
+            bb_img.set_colorkey((0, 0, 0))
+            bb_imgs.append(bb_img)
+        
+        bb_accs= [a for a in range(1, 11)]
+        return bb_imgs,bb_accs
+
+    bb_imgs, bb_accs = init_bb_imgs()
+
 
     while True:
+        idx = min(tmr // 500, 9)
         for event in pg.event.get():
             if event.type == pg.QUIT: 
                 return
@@ -79,14 +92,6 @@ def main():
 
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
-        #if key_lst[pg.K_UP]:
-        #    sum_mv[1] -= 5
-        #if key_lst[pg.K_DOWN]:
-        #    sum_mv[1] += 5
-        #if key_lst[pg.K_LEFT]:
-        #    sum_mv[0] -= 5
-        #if key_lst[pg.K_RIGHT]:
-        #    sum_mv[0] += 5
 
         for key , mv in DELTA.items():
             if key_lst[key]:
@@ -101,7 +106,14 @@ def main():
 
         screen.blit(kk_img, kk_rct)
 
-        bb_rct.move_ip(vx, vy)
+        avx = vx * bb_accs[idx]
+        avy = vy * bb_accs[idx]
+        bb_rct.move_ip(avx, avy)
+        bb_img = bb_imgs[idx]
+        center = bb_rct.center
+        bb_rct.width = bb_img.get_width()
+        bb_rct.height = bb_img.get_height()
+        bb_rct.center = center
 
         yoko, tate = check_bound(bb_rct)
         if not yoko:  # 横方向にはみ出ていたら
