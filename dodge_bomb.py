@@ -54,7 +54,7 @@ def main():
         screen.blit(txt,txt_rct)
     
         a_img = pg.image.load("fig/8.png")
-        a_img = pg.transform.scale_by(a_img, 1.5)
+        a_img = pg.transform.rotozoom(a_img,0,1.5)
         a_img_copy = a_img.copy()
         a_img_copy = pg.transform.flip(a_img_copy, True, False)
         a_rct = a_img.get_rect(center=(WIDTH // 2, HEIGHT // 2 ))
@@ -75,8 +75,24 @@ def main():
         bb_accs= [a for a in range(1, 11)]
         return bb_imgs,bb_accs
 
-    bb_imgs, bb_accs = init_bb_imgs()
+    def get_kk_imgs() -> dict[tuple[int,int],pg.Surface]:
+        kk_img_flip = pg.transform.flip(kk_img, True, False)
 
+        kk_dict = {
+            (0, 0): pg.transform.rotozoom(kk_img, 0, 1.0),         
+            (-5, 0): pg.transform.rotozoom(kk_img, 0, 1.0),         
+            (-5, -5): pg.transform.rotozoom(kk_img, -45, 1.0),     
+            (-5, +5): pg.transform.rotozoom(kk_img, +45, 1.0),      
+            (0, -5): pg.transform.rotozoom(kk_img, -90, 1.0),      
+            (0, +5): pg.transform.rotozoom(kk_img, +90, 1.0),       
+            (+5, 0): pg.transform.rotozoom(kk_img_flip, 0, 1.0),    
+            (+5, -5): pg.transform.rotozoom(kk_img_flip, +45, 1.0), 
+            (+5, +5): pg.transform.rotozoom(kk_img_flip, -45, 1.0), 
+        }
+        return kk_dict
+    
+    bb_imgs, bb_accs = init_bb_imgs()
+    kk_imgs = get_kk_imgs()
 
     while True:
         idx = min(tmr // 500, 9)
@@ -99,6 +115,7 @@ def main():
                 sum_mv[1] += mv[1]  #縦
                             
         kk_rct.move_ip(sum_mv)
+        kk_img= kk_imgs[tuple(sum_mv)]
 
         if check_bound(kk_rct) != (True, True):
             # 横か縦のどちらかがはみ出ていたら
