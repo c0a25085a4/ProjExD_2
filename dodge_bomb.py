@@ -4,6 +4,7 @@ import pygame as pg
 import random
 import time
 
+
 WIDTH, HEIGHT = 1100, 650
 
 DELTA={
